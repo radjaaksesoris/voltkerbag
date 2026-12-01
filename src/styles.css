@@ -2869,6 +2869,7 @@ label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px
 .product-markup-row .money-input-wrap .input { margin: 0; }
 .product-percent-input > span { position: absolute; top: 50%; right: 12px; color: var(--muted); font-size: 12px; transform: translateY(-50%); }
 .product-stock-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.product-stock-equivalent { background: var(--bg-soft); color: var(--muted); }
 .product-stock-hint { margin: 9px 0 0; line-height: 1.45; }
 .product-price-cell { min-width: 125px; }
 .product-price-cell span { display: block; color: var(--muted); font-size: 10px; white-space: nowrap; }

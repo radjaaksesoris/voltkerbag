@@ -25,6 +25,7 @@ const EMPTY = {
 
 const PRODUCT_NAME_COLLATOR = new Intl.Collator('id', { numeric: true, sensitivity: 'base' })
 const PRODUCT_PAGE_SIZE = 15
+const STOCK_QUANTITY_FORMATTER = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 
 export default function Products({ lowStockFilterRequest = 0 }) {
   const [items, setItems] = useState([])
@@ -227,6 +228,14 @@ export default function Products({ lowStockFilterRequest = 0 }) {
         receiptUnitCost: purchaseCostPerPiece(stockProduct.unit, stockUnitCost)
       })
     : null
+  const stockInputUnit = editId ? 'pcs' : stockEntryUnit(form.unit)
+  const alternateStockUnit = stockInputUnit === 'pcs' ? 'lusin' : 'pcs'
+  const stockInputQuantity = Number(form.stock)
+  const alternateStockQuantity = form.stock === '' || !Number.isFinite(stockInputQuantity)
+    ? ''
+    : STOCK_QUANTITY_FORMATTER.format(
+        stockInputQuantity * unitFactor(stockInputUnit) / unitFactor(alternateStockUnit)
+      )
 
   function openEdit(p) {
     const baseUnit = p.unit || 'pcs'
@@ -972,11 +981,18 @@ export default function Products({ lowStockFilterRequest = 0 }) {
             {saleUnits(form.unit).length === 2 ? (
               <div className="product-stock-fields">
                 <div>
-                  <label>Stok ({editId ? 'pcs' : stockEntryUnit(form.unit)})</label>
+                  <label>Stok ({stockInputUnit})</label>
                   <input ref={stockInputRef} className="input" type="number" inputMode="none" data-custom-numpad={editId ? 'integer' : 'decimal'} min="0" step={editId ? '1' : 'any'} value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
-                  {editId && saleUnits(form.unit).length === 2 && (
-                    <span className="muted small">Stok saat ini: {editingProduct ? stockLabel(editingProduct) : '-'}</span>
-                  )}
+                </div>
+                <div>
+                  <label>Stok ({alternateStockUnit})</label>
+                  <input
+                    className="input product-stock-equivalent"
+                    type="text"
+                    value={alternateStockQuantity}
+                    readOnly
+                    aria-label={'Stok dalam ' + alternateStockUnit}
+                  />
                 </div>
               </div>
             ) : (
