@@ -1251,7 +1251,7 @@ export async function addProductStock(productId, quantityPcs, unitCost, requestI
     p_quantity_pcs: quantityPcs,
     p_unit_cost: unitCost,
     p_request_id: requestId || crypto.randomUUID(),
-    p_price_mode: pricing.mode || 'markup',
+    p_price_mode: pricing.mode || 'keep',
     p_price: pricing.price ?? null,
     p_price_pcs: pricing.pricePcs ?? null,
     p_price_lusin: pricing.priceLusin ?? null

@@ -918,7 +918,7 @@ create or replace function public.add_product_stock(
   p_quantity_pcs integer,
   p_unit_cost double precision,
   p_request_id uuid,
-  p_price_mode text default 'markup',
+  p_price_mode text default 'keep',
   p_price double precision default null,
   p_price_pcs double precision default null,
   p_price_lusin double precision default null
@@ -1014,20 +1014,20 @@ begin
              and product_row.sale_markup_pcs_pct is not null
           then round((next_stock_cost_value / next_stock_pcs * (100 + product_row.sale_markup_pcs_pct) / 100)::numeric)::double precision
         else product_row.price
-      end,
-      price_pcs = case
-        when p_price_mode = 'replace' and lower(trim(product_row.unit)) in ('pcs', 'lusin', 'kodi')
-          then p_price_pcs
-        when p_price_mode = 'markup' and product_row.sale_markup_pcs_pct is not null
-          then round((next_stock_cost_value / next_stock_pcs * (100 + product_row.sale_markup_pcs_pct) / 100)::numeric)::double precision
-        else product_row.price_pcs
-      end,
-      price_lusin = case
-        when p_price_mode = 'replace' and lower(trim(product_row.unit)) in ('pcs', 'lusin', 'kodi')
-          then p_price_lusin
-        when p_price_mode = 'markup' and product_row.sale_markup_lusin_pct is not null
-          then round((next_stock_cost_value / next_stock_pcs * 12 * (100 + product_row.sale_markup_lusin_pct) / 100)::numeric)::double precision
-        else product_row.price_lusin
+        end,
+        price_pcs = case
+          when p_price_mode = 'replace' and lower(trim(product_row.unit)) in ('pcs', 'lusin', 'kodi')
+            then p_price_pcs
+          when p_price_mode = 'markup' and product_row.sale_markup_pcs_pct is not null
+            then round((next_stock_cost_value / next_stock_pcs * (100 + product_row.sale_markup_pcs_pct) / 100)::numeric)::double precision
+          else product_row.price_pcs
+        end,
+        price_lusin = case
+          when p_price_mode = 'replace' and lower(trim(product_row.unit)) in ('pcs', 'lusin', 'kodi')
+            then p_price_lusin
+          when p_price_mode = 'markup' and product_row.sale_markup_lusin_pct is not null
+            then round((next_stock_cost_value / next_stock_pcs * 12 * (100 + product_row.sale_markup_lusin_pct) / 100)::numeric)::double precision
+          else product_row.price_lusin
       end,
       sale_markup_pcs_pct = case
         when p_price_mode = 'replace' and lower(trim(product_row.unit)) in ('pcs', 'lusin', 'kodi')
@@ -1109,21 +1109,6 @@ begin
       stock = p_stock_pcs::double precision / public.product_unit_factor(product_row.unit),
       stock_cost_value = next_stock_cost_value,
       cost = case when p_stock_pcs > 0 then next_stock_cost_value / p_stock_pcs else product_row.cost end,
-      price_pcs = case
-        when product_row.sale_markup_pcs_pct is not null
-          then round((average_unit_cost * (100 + product_row.sale_markup_pcs_pct) / 100)::numeric)::double precision
-        else product_row.price_pcs
-      end,
-      price_lusin = case
-        when product_row.sale_markup_lusin_pct is not null
-          then round((average_unit_cost * 12 * (100 + product_row.sale_markup_lusin_pct) / 100)::numeric)::double precision
-        else product_row.price_lusin
-      end,
-      price = case
-        when lower(trim(product_row.unit)) in ('pcs', 'lusin') and product_row.sale_markup_pcs_pct is not null
-          then round((average_unit_cost * (100 + product_row.sale_markup_pcs_pct) / 100)::numeric)::double precision
-        else product_row.price
-      end,
       "updatedAt" = clock_timestamp()
   where id = p_product_id and owner_id = current_user_id;
 
@@ -3546,21 +3531,6 @@ begin
         stock = next_stock_pcs::double precision / public.product_unit_factor(product_row.unit),
         stock_cost_value = next_stock_cost_value,
         cost = case when next_stock_pcs > 0 then next_stock_cost_value / next_stock_pcs else product_row.cost end,
-        price_pcs = case
-          when product_row.sale_markup_pcs_pct is not null
-            then round((current_average_cost * (100 + product_row.sale_markup_pcs_pct) / 100)::numeric)::double precision
-          else product_row.price_pcs
-        end,
-        price_lusin = case
-          when product_row.sale_markup_lusin_pct is not null
-            then round((current_average_cost * 12 * (100 + product_row.sale_markup_lusin_pct) / 100)::numeric)::double precision
-          else product_row.price_lusin
-        end,
-        price = case
-          when lower(trim(product_row.unit)) in ('pcs', 'lusin') and product_row.sale_markup_pcs_pct is not null
-            then round((current_average_cost * (100 + product_row.sale_markup_pcs_pct) / 100)::numeric)::double precision
-          else product_row.price
-        end,
         "updatedAt" = clock_timestamp()
     where id = product_row.id and owner_id = current_user_id;
 

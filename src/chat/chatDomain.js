@@ -904,7 +904,7 @@ export async function prepareAction(action, args = {}, attachment = null) {
     if (!Number.isSafeInteger(quantityPcs) || previousPcs + quantityPcs > 2147483647) {
       throw new Error('Jumlah stok melebihi batas yang dapat disimpan.')
     }
-    const pricePolicy = args.pricePolicy || 'markup'
+    const pricePolicy = args.pricePolicy || 'keep'
     if (!['markup', 'keep', 'replace'].includes(pricePolicy)) {
       throw new Error('Pilihan harga jual tidak valid.')
     }
