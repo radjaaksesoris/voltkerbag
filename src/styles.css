@@ -3212,7 +3212,7 @@ label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px
   .menu-return-flow.is-active {
     visibility: visible;
     will-change: opacity;
-    animation: menu-return-flow .6s ease-in-out forwards;
+    animation: menu-return-flow .3s ease-in-out forwards;
   }
   .menu-transition-logo {
     position: absolute;
@@ -3235,7 +3235,7 @@ label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px
   .menu-navigation-flow.is-active {
     visibility: visible;
     will-change: opacity;
-    animation: menu-navigation-flow .6s ease-in-out forwards;
+    animation: menu-navigation-flow .3s ease-in-out forwards;
   }
   .menu-return-switch-marker {
     position: absolute;
