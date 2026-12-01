@@ -24,6 +24,8 @@ test('creates a branded JPEG source with invoice and sale details', () => {
   assert.match(svg, new RegExp(`<text x="1164" y="171"[^>]*>${dateOnly('2026-10-26T12:00:00.000Z')}</text>`))
   assert.doesNotMatch(svg, /Ekspedisi|JNE/)
   assert.match(svg, /Tas Slingbag Tactical/)
+  assert.match(svg, /<text x="700" y="625"[^>]*>QTY<\/text>/)
+  assert.match(svg, /<text x="101" y="688"[^>]*font-size="20"/)
   assert.match(svg, /Tunai diterima/)
   assert.match(svg, /Kembalian/)
 })

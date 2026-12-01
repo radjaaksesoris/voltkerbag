@@ -228,7 +228,7 @@ export default function Products({ lowStockFilterRequest = 0 }) {
         receiptUnitCost: purchaseCostPerPiece(stockProduct.unit, stockUnitCost)
       })
     : null
-  const stockInputUnit = editId ? 'pcs' : stockEntryUnit(form.unit)
+  const stockInputUnit = stockEntryUnit(form.unit)
   const alternateStockUnit = stockInputUnit === 'pcs' ? 'lusin' : 'pcs'
   const stockInputQuantity = Number(form.stock)
   const alternateStockQuantity = form.stock === '' || !Number.isFinite(stockInputQuantity)
@@ -256,9 +256,7 @@ export default function Products({ lowStockFilterRequest = 0 }) {
         lusin: productPrice(p, 'lusin')
       },
       cost: Math.round((Number(p.cost) || 0) * purchaseCostFactor(editUnit)),
-      stock: String(saleUnits(editUnit).length === 2
-        ? stockInPcs(p)
-        : stockInPcs(p) / unitFactor(stockEntryUnit(editUnit))),
+      stock: String(stockInPcs(p) / unitFactor(stockEntryUnit(editUnit))),
       low_stock_threshold: String(p.low_stock_threshold ?? 5),
       image_path: p.image_path || null
     })
@@ -456,13 +454,15 @@ export default function Products({ lowStockFilterRequest = 0 }) {
       return
     }
     const baseStock = Number(form.stock)
-    if (!Number.isFinite(baseStock) || baseStock < 0 || (editId && !Number.isInteger(baseStock))) {
+    if (!Number.isFinite(baseStock) || baseStock < 0 || (editId && !isStandard && !Number.isInteger(baseStock))) {
       setActionError(editId
-        ? 'Stok harus berupa bilangan bulat nol atau lebih.'
+        ? isStandard
+          ? 'Stok harus nol atau lebih dan menghasilkan jumlah PCS utuh.'
+          : 'Stok harus berupa bilangan bulat nol atau lebih.'
         : 'Stok harus berupa angka nol atau lebih.')
       return
     }
-    const stockUnit = editId && isStandard ? 'pcs' : stockEntryUnit(form.unit)
+    const stockUnit = stockEntryUnit(form.unit)
     if (!isWholeStockQuantity(baseStock, stockUnit)) {
       setActionError('Jumlah stok harus menghasilkan jumlah PCS utuh. Periksa kembali jumlah dan satuannya.')
       return
@@ -982,7 +982,7 @@ export default function Products({ lowStockFilterRequest = 0 }) {
               <div className="product-stock-fields">
                 <div>
                   <label>Stok ({stockInputUnit})</label>
-                  <input ref={stockInputRef} className="input" type="number" inputMode="none" data-custom-numpad={editId ? 'integer' : 'decimal'} min="0" step={editId ? '1' : 'any'} value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
+                  <input ref={stockInputRef} className="input" type="number" inputMode="none" data-custom-numpad="decimal" min="0" step="any" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
                 </div>
                 <div>
                   <label>Stok ({alternateStockUnit})</label>

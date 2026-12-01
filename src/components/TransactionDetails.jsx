@@ -293,36 +293,41 @@ export default function TransactionDetails({ transaction, onClose, onTransaction
         )}
 
         {currentTransaction.items.some((item, index) => Number(item.qty) > returnedQuantity(currentTransaction, index)) && (
-          <form className="transaction-details-return-form" onSubmit={submitReturn}>
-            <h4>Retur barang</h4>
-            <p className="muted small">Stok akan dikembalikan otomatis. Jika pembayaran melebihi total baru, kelebihannya dicatat sebagai refund tunai.</p>
-            <div className="transaction-return-lines">
-              {currentTransaction.items.map((item, index) => {
-                const remaining = Number(item.qty) - returnedQuantity(currentTransaction, index)
-                if (remaining <= 0) return null
-                return (
-                  <label key={index}>
-                    <span>{item.name} <small>(sisa {remaining} {item.unit || 'pcs'})</small></span>
-                    <input
-                      type="number"
-                      inputMode="none"
-                      data-custom-numpad="integer"
-                      min="0"
-                      max={remaining}
-                      step="1"
-                      value={returnQuantities[index] || ''}
-                      aria-label={`Jumlah retur ${item.name}`}
-                      onChange={(event) => setReturnQuantities((values) => ({ ...values, [index]: event.target.value }))}
-                    />
-                  </label>
-                )
-              })}
-            </div>
-            {returnError && <p className="form-error" role="alert">{returnError}</p>}
-            <button type="submit" className="btn btn-primary" disabled={savingReturn || savingPayment}>
-              {savingReturn ? 'Menyimpan retur...' : 'Simpan retur'}
-            </button>
-          </form>
+          <details className="transaction-details-return-disclosure">
+            <summary>
+              <h4>Retur barang</h4>
+              <Icon name="chevronDown" size={18} />
+            </summary>
+            <form className="transaction-details-return-form" onSubmit={submitReturn}>
+              <p className="muted small">Stok akan dikembalikan otomatis. Jika pembayaran melebihi total baru, kelebihannya dicatat sebagai refund tunai.</p>
+              <div className="transaction-return-lines">
+                {currentTransaction.items.map((item, index) => {
+                  const remaining = Number(item.qty) - returnedQuantity(currentTransaction, index)
+                  if (remaining <= 0) return null
+                  return (
+                    <label key={index}>
+                      <span>{item.name} <small>(sisa {remaining} {item.unit || 'pcs'})</small></span>
+                      <input
+                        type="number"
+                        inputMode="none"
+                        data-custom-numpad="integer"
+                        min="0"
+                        max={remaining}
+                        step="1"
+                        value={returnQuantities[index] || ''}
+                        aria-label={`Jumlah retur ${item.name}`}
+                        onChange={(event) => setReturnQuantities((values) => ({ ...values, [index]: event.target.value }))}
+                      />
+                    </label>
+                  )
+                })}
+              </div>
+              {returnError && <p className="form-error" role="alert">{returnError}</p>}
+              <button type="submit" className="btn btn-primary" disabled={savingReturn || savingPayment}>
+                {savingReturn ? 'Menyimpan retur...' : 'Simpan retur'}
+              </button>
+            </form>
+          </details>
         )}
 
         {currentTransaction.paymentType === 'credit' && (

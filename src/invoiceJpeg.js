@@ -4,6 +4,10 @@ import { returnedAmount, returnedQuantity, transactionRefundTotal } from './tran
 
 const WIDTH = 1240
 const MARGIN = 76
+const ITEM_NAME_X = MARGIN + 25
+const QUANTITY_COLUMN_X = 700
+const UNIT_PRICE_COLUMN_X = 950
+const TOTAL_COLUMN_X = WIDTH - MARGIN - 24
 const COLORS = {
   darkRed: '#851f28',
   red: '#b22c34',
@@ -72,7 +76,7 @@ export function createInvoiceSvg(transaction) {
     const returnedQty = returnedQuantity(transaction, index)
     const remainingQty = Number(item.qty) - returnedQty
     const nameLines = remainingQty > 0
-      ? wrapText(item.name || 'Barang', 48)
+      ? wrapText(item.name || 'Barang', 36)
       : []
     return {
       item,
@@ -146,19 +150,19 @@ export function createInvoiceSvg(transaction) {
       : []),
     text(MARGIN, 558, 'RINCIAN PEMBELIAN', { size: 22, weight: 700 }),
     `<rect x="${MARGIN}" y="${tableTop}" width="${WIDTH - MARGIN * 2}" height="58" rx="12" fill="${COLORS.darkRed}"/>`,
-    text(MARGIN + 25, tableTop + 37, 'BARANG', { size: 16, color: COLORS.white, weight: 700 }),
-    text(824, tableTop + 37, 'QTY', { size: 16, color: COLORS.white, weight: 700, anchor: 'middle' }),
-    text(1010, tableTop + 37, 'HARGA SATUAN', { size: 16, color: COLORS.white, weight: 700, anchor: 'end' }),
-    text(WIDTH - MARGIN - 24, tableTop + 37, 'JUMLAH', { size: 16, color: COLORS.white, weight: 700, anchor: 'end' })
+    text(ITEM_NAME_X, tableTop + 37, 'BARANG', { size: 16, color: COLORS.white, weight: 700 }),
+    text(QUANTITY_COLUMN_X, tableTop + 37, 'QTY', { size: 16, color: COLORS.white, weight: 700, anchor: 'middle' }),
+    text(UNIT_PRICE_COLUMN_X, tableTop + 37, 'HARGA SATUAN', { size: 16, color: COLORS.white, weight: 700, anchor: 'end' }),
+    text(TOTAL_COLUMN_X, tableTop + 37, 'JUMLAH', { size: 16, color: COLORS.white, weight: 700, anchor: 'end' })
   ]
 
   let y = tableTop + 58
   rows.forEach(({ item, nameLines, remainingQty, netAmount, height: rowHeight }, index) => {
     if (index % 2 === 0) svg.push(`<rect x="${MARGIN}" y="${y}" width="${WIDTH - MARGIN * 2}" height="${rowHeight}" fill="${COLORS.panel}"/>`)
-    svg.push(multilineText(MARGIN + 25, y + 42, nameLines, { size: 20, lineHeight: 29 }))
-    svg.push(text(824, y + 42, String(remainingQty) + ' ' + String(item.unit || 'pcs'), { size: 19, anchor: 'middle' }))
-    svg.push(text(1010, y + 42, rupiah(item.price), { size: 19, anchor: 'end' }))
-    svg.push(text(WIDTH - MARGIN - 24, y + 42, rupiah(netAmount), { size: 19, weight: 700, anchor: 'end' }))
+    svg.push(multilineText(ITEM_NAME_X, y + 42, nameLines, { size: 20, lineHeight: 29 }))
+    svg.push(text(QUANTITY_COLUMN_X, y + 42, String(remainingQty) + ' ' + String(item.unit || 'pcs'), { size: 19, anchor: 'middle' }))
+    svg.push(text(UNIT_PRICE_COLUMN_X, y + 42, rupiah(item.price), { size: 19, anchor: 'end' }))
+    svg.push(text(TOTAL_COLUMN_X, y + 42, rupiah(netAmount), { size: 19, weight: 700, anchor: 'end' }))
     svg.push(`<path d="M${MARGIN} ${y + rowHeight}H${WIDTH - MARGIN}" stroke="${COLORS.border}" stroke-width="2"/>`)
     y += rowHeight
   })
