@@ -3564,10 +3564,10 @@ label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px
   .transaction-details-heading { margin-bottom: 12px; }
   .transaction-details-items th,
   .transaction-details-items td { padding: 8px 3px; font-size: 10px; letter-spacing: 0; }
-  .transaction-details-items thead th:first-child { width: 34%; }
+  .transaction-details-items thead th:first-child { width: 28%; }
   .transaction-details-items thead th:nth-child(2) { width: 18%; }
-  .transaction-details-items thead th:nth-child(3) { width: 23%; }
-  .transaction-details-items thead th:nth-child(4) { width: 25%; }
+  .transaction-details-items thead th:nth-child(3) { width: 26%; }
+  .transaction-details-items thead th:nth-child(4) { width: 28%; }
   .transaction-details-items th { white-space: normal; }
   .credit-balances-heading { flex-wrap: wrap; }
   .credit-balances-heading-actions { width: 100%; justify-content: space-between; gap: 8px; }
