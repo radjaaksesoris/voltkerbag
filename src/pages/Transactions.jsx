@@ -16,7 +16,7 @@ import { isSafeRupiahAmount } from '../money'
 const PRODUCT_BATCH_SIZE = 20
 const PRODUCT_NAME_COLLATOR = new Intl.Collator('id', { numeric: true, sensitivity: 'base' })
 
-export default function Transactions() {
+export default function Transactions({ isActive = true }) {
   const [products, setProducts] = useState([])
   const [customers, setCustomers] = useState([])
   const [expeditions, setExpeditions] = useState([])
@@ -52,6 +52,7 @@ export default function Transactions() {
   const cartNotificationRef = useRef(null)
   const [loadError, setLoadError] = useState('')
   const [loaded, setLoaded] = useState(false)
+  const [productsRefreshing, setProductsRefreshing] = useState(false)
   const [notificationPosition, setNotificationPosition] = useState(null)
 
   useEffect(() => () => window.clearTimeout(cartNotificationTimeout.current), [])
@@ -137,6 +138,7 @@ export default function Transactions() {
   }, [previewProduct])
 
   async function load() {
+    setProductsRefreshing(true)
     try {
       const [productRows, customerRows, expeditionRows] = await Promise.all([
         getAll('products'),
@@ -151,16 +153,32 @@ export default function Transactions() {
       setLoadError(error.message || 'Gagal memuat data kasir dari server.')
     } finally {
       setLoaded(true)
+      setProductsRefreshing(false)
     }
   }
   useEffect(() => {
+    if (!isActive) return undefined
     load()
     return onRefresh(load, 'pos')
-  }, [])
-
-  const total = useMemo(() => cart.reduce((s, c) => s + c.price * c.qty, 0), [cart])
+  }, [isActive])
 
   const productsById = useMemo(() => new Map(products.map((product) => [product.id, product])), [products])
+  const cartItems = useMemo(() => cart.map((item) => {
+    const product = productsById.get(item.productId)
+    if (!product) return item
+    return {
+      ...item,
+      name: product.name,
+      price: saleUnitPrice(product, item.unit),
+      cost: unitCost(product, item.unit),
+      saleUnits: saleUnits(product.unit || 'pcs')
+    }
+  }), [cart, productsById])
+  const total = useMemo(() => cartItems.reduce((sum, item) => sum + item.price * item.qty, 0), [cartItems])
+  const currentPreviewProduct = previewProduct
+    ? productsById.get(previewProduct.id) || previewProduct
+    : null
+
   const cartStockByProduct = useMemo(() => {
     const stockByProduct = new Map()
     for (const item of cart) {
@@ -317,6 +335,10 @@ export default function Transactions() {
   async function checkout() {
     if (operationLock.current) return
     setCheckoutError('')
+    if (productsRefreshing) {
+      setCheckoutError('Harga master sedang diperbarui. Tunggu sebentar lalu coba lagi.')
+      return
+    }
     if (!customers.some((customer) => customer.name === customerName)) {
       setCheckoutError('Pilih nama pelanggan yang masih tersedia dari tab Setting.')
       return
@@ -326,8 +348,12 @@ export default function Transactions() {
       return
     }
 
-    if (cart.length === 0) { setCheckoutError('Keranjang masih kosong.'); return }
-    if (!isSafeRupiahAmount(total, true) || cart.some((item) => !isSafeRupiahAmount(item.price))) {
+    if (cartItems.length === 0) { setCheckoutError('Keranjang masih kosong.'); return }
+    if (cartItems.some((item) => !productsById.has(item.productId))) {
+      setCheckoutError('Ada produk di keranjang yang sudah tidak tersedia di master produk. Hapus produk tersebut lalu coba lagi.')
+      return
+    }
+    if (!isSafeRupiahAmount(total, true) || cartItems.some((item) => !isSafeRupiahAmount(item.price))) {
       setCheckoutError('Total transaksi melebihi batas nominal rupiah yang aman. Periksa harga produk.')
       return
     }
@@ -350,7 +376,7 @@ export default function Transactions() {
       customerAddress: customers.find((customer) => customer.name === customerName)?.address || '',
       expedition: expeditionName,
       paymentType,
-      items: cart.map((c) => ({ productId: c.productId, name: c.name, unit: c.unit, price: c.price, cost: c.cost, qty: c.qty })),
+      items: cartItems.map((c) => ({ productId: c.productId, name: c.name, unit: c.unit, price: c.price, cost: c.cost, qty: c.qty })),
       total,
       payment: paidNow,
       paidAmount: initialPayment,
@@ -363,7 +389,7 @@ export default function Transactions() {
       expedition: sale.expedition,
       paymentType,
       payment: paidNow,
-      cart: cart.map(({ productId, unit, price, qty }) => [productId, unit, price, qty])
+      cart: cartItems.map(({ productId, unit, price, qty }) => [productId, unit, price, qty])
     })
     if (saleRequest.current?.fingerprint !== requestFingerprint) {
       saleRequest.current = { fingerprint: requestFingerprint, id: crypto.randomUUID() }
@@ -371,7 +397,7 @@ export default function Transactions() {
     operationLock.current = true
     setSaving(true)
     try {
-      const savedTransaction = await completeSale(sale, cart, saleRequest.current.id)
+      const savedTransaction = await completeSale(sale, cartItems, saleRequest.current.id)
       const txId = savedTransaction.id
       saleRequest.current = null
       const completedTransaction = {
@@ -582,7 +608,7 @@ export default function Transactions() {
                 <div className="cart-empty" role="img" aria-label="Keranjang kosong">
                   <Icon name="cart" size={42} />
                 </div>
-              ) : cart.map((c) => (
+              ) : cartItems.map((c) => (
                 <div key={c.productId + '-' + c.unit} className="cart-row">
                   <div className="cart-info">
                     <strong>{c.name}</strong>
@@ -696,7 +722,7 @@ export default function Transactions() {
             )}
             {checkoutError && <p className="form-error" role="alert">{checkoutError}</p>}
             <div className="cart-submit-bar">
-              <button className="btn btn-primary btn-block btn-lg" onClick={checkout} disabled={cart.length === 0 || !customerName || (paymentType === 'cash' && pay === '') || saving}>
+              <button className="btn btn-primary btn-block btn-lg" onClick={checkout} disabled={cart.length === 0 || !customerName || (paymentType === 'cash' && pay === '') || saving || productsRefreshing}>
                 {saving ? 'Menyimpan…' : <><Icon name="bolt" size={17} /> Simpan Transaksi</>}
               </button>
             </div>
@@ -719,7 +745,7 @@ export default function Transactions() {
         )
       )}
 
-      {previewProduct && (
+      {currentPreviewProduct && (
         createPortal(
           <div className="overlay product-quick-view-overlay" onClick={() => setPreviewProduct(null)}>
             <section
@@ -728,11 +754,11 @@ export default function Transactions() {
               aria-modal="true"
               aria-labelledby="product-quick-view-title"
               onClick={(event) => event.stopPropagation()}>
-              {previewProduct.image_path ? (
+              {currentPreviewProduct.image_path ? (
                 <img
                   className="product-quick-view-image"
-                  src={getProductImageUrl(previewProduct.image_path)}
-                  alt={previewProduct.name}
+                  src={getProductImageUrl(currentPreviewProduct.image_path)}
+                  alt={currentPreviewProduct.name}
                 />
               ) : (
                 <img
@@ -743,13 +769,13 @@ export default function Transactions() {
                 />
               )}
               <div className="product-quick-view-info">
-                <h3 id="product-quick-view-title">{previewProduct.name}</h3>
-                <p className="muted small">{previewProduct.category || 'Umum'} · stok {stockLabel(previewProduct)}</p>
+                <h3 id="product-quick-view-title">{currentPreviewProduct.name}</h3>
+                <p className="muted small">{currentPreviewProduct.category || 'Umum'} · stok {stockLabel(currentPreviewProduct)}</p>
               </div>
               <div className="product-quick-view-units">
                 <strong>Pilih satuan</strong>
-                {saleUnits(previewProduct.unit || 'pcs').map((unit) => {
-                  const quantityInCart = cart.find((item) => item.productId === previewProduct.id && item.unit === unit)?.qty || 0
+                {saleUnits(currentPreviewProduct.unit || 'pcs').map((unit) => {
+                  const quantityInCart = cart.find((item) => item.productId === currentPreviewProduct.id && item.unit === unit)?.qty || 0
                   return (
                     <div
                       key={unit}
@@ -759,21 +785,21 @@ export default function Transactions() {
                         <strong>{unit}</strong>
                         <small>Di keranjang: {quantityInCart} {unit}</small>
                       </span>
-                      <strong className="product-quick-view-unit-price">{rupiah(saleUnitPrice(previewProduct, unit))}</strong>
+                      <strong className="product-quick-view-unit-price">{rupiah(saleUnitPrice(currentPreviewProduct, unit))}</strong>
                       <div className="qty-ctrl product-quick-view-qty">
                         <button
                           type="button"
-                          aria-label={'Kurangi jumlah ' + previewProduct.name + ' ' + unit}
+                          aria-label={'Kurangi jumlah ' + currentPreviewProduct.name + ' ' + unit}
                           disabled={quantityInCart === 0}
-                          onClick={() => setQty(previewProduct.id, unit, quantityInCart - 1)}>
+                          onClick={() => setQty(currentPreviewProduct.id, unit, quantityInCart - 1)}>
                           <Icon name="minus" size={15} />
                         </button>
                         <span>{quantityInCart}</span>
                         <button
                           type="button"
-                          aria-label={'Tambah jumlah ' + previewProduct.name + ' ' + unit}
-                          disabled={!canAddOne(previewProduct.id, unit)}
-                          onClick={() => addToCart(previewProduct, unit)}>
+                          aria-label={'Tambah jumlah ' + currentPreviewProduct.name + ' ' + unit}
+                          disabled={!canAddOne(currentPreviewProduct.id, unit)}
+                          onClick={() => addToCart(currentPreviewProduct, unit)}>
                           <Icon name="plus" size={15} />
                         </button>
                       </div>

@@ -924,6 +924,8 @@ function ActiveApp() {
                           onApplyAppUpdate={applyAppUpdate} />
                       : id === 'dashboard'
                         ? <Page onOpenLowStockProducts={openLowStockProducts} />
+                        : id === 'pos'
+                          ? <Page isActive={page === 'pos'} />
                         : id === 'finance'
                           ? <Page onNavigateToDebts={navigateToDebts} />
                         : id === 'stok'

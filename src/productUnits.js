@@ -97,11 +97,6 @@ export function productPrice(product, unit) {
     const storedPrice = Number(product['price_' + normalizedUnitName])
     if (Number.isFinite(storedPrice) && storedPrice > 0) return storedPrice
 
-    const markup = Number(product['sale_markup_' + normalizedUnitName + '_pct'])
-    if (Number.isFinite(markup) && Number(product.cost) > 0) {
-      return saleMarkupPrice(product.cost, normalizedUnitName, markup)
-    }
-
     return Number(product.price) || 0
   }
   return Number(product.price) || 0
