@@ -2739,10 +2739,11 @@ label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px
 }
 .receipt-preview-paper .receipt-items th,
 .receipt-preview-paper .receipt-items td {
-  padding: 2mm 2mm 2mm 0;
+  padding: .8mm 2mm .8mm 0;
   border: 0;
   color: #000;
   font: inherit;
+  line-height: 1.15;
   text-transform: none;
   white-space: normal;
 }
@@ -2869,7 +2870,12 @@ label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px
 .product-markup-row .money-input-wrap .input { margin: 0; }
 .product-percent-input > span { position: absolute; top: 50%; right: 12px; color: var(--muted); font-size: 12px; transform: translateY(-50%); }
 .product-stock-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.product-stock-equivalent { background: var(--bg-soft); color: var(--muted); }
+.product-modal .product-stock-fields .product-stock-equivalent {
+  border-color: #cfc6ba;
+  background: #eee9e1;
+  color: #706359;
+  cursor: default;
+}
 .product-stock-hint { margin: 9px 0 0; line-height: 1.45; }
 .product-price-cell { min-width: 125px; }
 .product-price-cell span { display: block; color: var(--muted); font-size: 10px; white-space: nowrap; }
@@ -4236,10 +4242,11 @@ body:has(.app) {
   .receipt-meta strong, .receipt-totals strong { font-weight: 700; text-align: right; }
   .receipt-items { width: 100%; margin: 2mm 0; border-collapse: collapse; font: inherit; }
   .receipt-items th, .receipt-items td {
-    padding: 1mm 1mm 1mm 0;
+    padding: .5mm 1mm .5mm 0;
     border: 0;
     color: #000;
     font: inherit;
+    line-height: 1.15;
     text-transform: none;
     white-space: normal;
   }

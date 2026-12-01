@@ -83,7 +83,7 @@ export function createInvoiceSvg(transaction) {
       nameLines,
       remainingQty,
       netAmount: Number(item.price) * Number(item.qty) - returnedAmount(transaction, index),
-      height: Math.max(72, nameLines.length * 30 + 34)
+      height: Math.max(56, nameLines.length * 24 + 24)
     }
   }).filter((row) => row.remainingQty > 0)
 
@@ -159,10 +159,10 @@ export function createInvoiceSvg(transaction) {
   let y = tableTop + 58
   rows.forEach(({ item, nameLines, remainingQty, netAmount, height: rowHeight }, index) => {
     if (index % 2 === 0) svg.push(`<rect x="${MARGIN}" y="${y}" width="${WIDTH - MARGIN * 2}" height="${rowHeight}" fill="${COLORS.panel}"/>`)
-    svg.push(multilineText(ITEM_NAME_X, y + 42, nameLines, { size: 20, lineHeight: 29 }))
-    svg.push(text(QUANTITY_COLUMN_X, y + 42, String(remainingQty) + ' ' + String(item.unit || 'pcs'), { size: 19, anchor: 'middle' }))
-    svg.push(text(UNIT_PRICE_COLUMN_X, y + 42, rupiah(item.price), { size: 19, anchor: 'end' }))
-    svg.push(text(TOTAL_COLUMN_X, y + 42, rupiah(netAmount), { size: 19, weight: 700, anchor: 'end' }))
+    svg.push(multilineText(ITEM_NAME_X, y + 36, nameLines, { size: 20, lineHeight: 24 }))
+    svg.push(text(QUANTITY_COLUMN_X, y + 36, String(remainingQty) + ' ' + String(item.unit || 'pcs'), { size: 19, anchor: 'middle' }))
+    svg.push(text(UNIT_PRICE_COLUMN_X, y + 36, rupiah(item.price), { size: 19, anchor: 'end' }))
+    svg.push(text(TOTAL_COLUMN_X, y + 36, rupiah(netAmount), { size: 19, weight: 700, anchor: 'end' }))
     svg.push(`<path d="M${MARGIN} ${y + rowHeight}H${WIDTH - MARGIN}" stroke="${COLORS.border}" stroke-width="2"/>`)
     y += rowHeight
   })
